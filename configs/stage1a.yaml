@@ -1,0 +1,76 @@
+stage: "1a"
+seed: 42
+
+codec:
+  sample_rate: 16000
+  strides: [2, 4, 8, 10]
+  chunk_frames: 8
+  enc_channels: [64, 128, 256, 512]
+  d_model: 512
+  latent_dim: 512
+  num_conformer_layers: 4
+  num_heads: 8
+  window_frames: 240
+  conv_kernel_size: 15
+  ctc_vocab_size: 257
+  dec_channels: [512, 256, 128, 64]
+
+data:
+  crop_seconds: 3.2
+  alpha: 0.4
+  shuffle_buffer: 1
+  source_chunk_samples: 512
+  hf_sources:
+    - repo_id: "ARTPARK-IISc/Vaani"
+      name: "Hindi"
+      split: "train"
+      lang_id: "hi"
+      weight: 1.0
+    - repo_id: "ARTPARK-IISc/Vaani"
+      name: "Marathi"
+      split: "train"
+      lang_id: "mr"
+      weight: 1.0
+    - repo_id: "ARTPARK-IISc/Vaani"
+      name: "Bengali"
+      split: "train"
+      lang_id: "bn"
+      weight: 1.0
+    - repo_id: "ARTPARK-IISc/Vaani"
+      name: "Tamil"
+      split: "train"
+      lang_id: "ta"
+      weight: 1.0
+    - repo_id: "ARTPARK-IISc/Vaani"
+      name: "Telugu"
+      split: "train"
+      lang_id: "te"
+      weight: 1.0
+    - repo_id: "ARTPARK-IISc/Vaani"
+      name: "English"
+      split: "train"
+      lang_id: "en"
+      weight: 1.0
+
+train:
+  checkpoint_dir: "checkpoints/stage1a"
+  hf_repo_id: "rimrafadii/streaming-codec-checkpoints"
+  max_steps: 1000000
+  patience_steps: 1000
+  min_delta: 1.0e-4
+  keep_last_k: 3
+  auto_batch_size: true
+  batch_size: 4
+  grad_accum: 1
+  lr: 3.0e-4
+  warmup_steps: 500
+  weight_decay: 0.01
+  grad_clip: 1.0
+  beta_kl: 1.0e-4
+  lambda_ctc: 0.0
+  log_every: 10
+  val_every: 200
+  val_batches: 8
+  save_every: 200
+  device: "auto"
+  amp: "bf16"

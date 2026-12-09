@@ -1,0 +1,95 @@
+stage: "1b"
+seed: 42
+
+codec:
+  sample_rate: 16000
+  strides: [2, 4, 8, 10]
+  chunk_frames: 8
+  enc_channels: [64, 128, 256, 512]
+  d_model: 512
+  latent_dim: 512
+  num_conformer_layers: 4
+  num_heads: 8
+  window_frames: 240
+  conv_kernel_size: 15
+  ctc_vocab_size: 257
+  dec_channels: [512, 256, 128, 64]
+
+data:
+  max_seconds: 8.0
+  alpha: 0.4
+  shuffle_buffer: 1
+  source_chunk_samples: 64
+  hf_sources:
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "hindi"
+      split: "train"
+      lang_id: "hi"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "marathi"
+      split: "train"
+      lang_id: "mr"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "bengali"
+      split: "train"
+      lang_id: "bn"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "tamil"
+      split: "train"
+      lang_id: "ta"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "telugu"
+      split: "train"
+      lang_id: "te"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "kannada"
+      split: "train"
+      lang_id: "kn"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "ai4bharat/IndicVoices"
+      name: "malayalam"
+      split: "train"
+      lang_id: "ml"
+      audio_col: "audio_filepath"
+      weight: 1.0
+    - repo_id: "openslr/librispeech_asr"
+      name: "clean"
+      split: "train.100"
+      lang_id: "en"
+      audio_col: "audio"
+      weight: 1.0
+
+train:
+  checkpoint_dir: "checkpoints/stage1b"
+  init_from: "checkpoints/stage1a/best.pt"
+  hf_repo_id: "rimrafadii/streaming-codec-checkpoints"
+  max_steps: 1000000
+  patience_steps: 1000
+  min_delta: 1.0e-4
+  keep_last_k: 3
+  auto_batch_size: false
+  batch_size: 4
+  grad_accum: 2
+  lr: 2.0e-4
+  warmup_steps: 500
+  weight_decay: 0.01
+  grad_clip: 1.0
+  beta_kl: 1.0e-4
+  lambda_ctc: 1.0
+  log_every: 10
+  val_every: 200
+  val_batches: 4
+  save_every: 100
+  device: "auto"
+  amp: "bf16"
